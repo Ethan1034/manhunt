@@ -206,6 +206,10 @@ function App() {
       setError('Enter at least one player name.')
       return
     }
+    if (names.some((name) => name.length > 80)) {
+      setError('Player names must be 80 characters or fewer.')
+      return
+    }
     if (players.length + names.length > MAX_PLAYERS) {
       setError(`A game supports up to ${MAX_PLAYERS} players. Remove some players or split the list.`)
       return
@@ -218,7 +222,7 @@ function App() {
       const playersReference = firebaseSdk.collection(db, 'games', gameId, 'players')
       names.forEach((name) => {
         batch.set(firebaseSdk.doc(playersReference), {
-          name: name.slice(0, 80),
+          name,
           team: 'runner',
           status: 'active',
           lat: null,
@@ -250,6 +254,7 @@ function App() {
     if (!db || !gameId || !firebaseSdk || !window.confirm(`Remove ${player.name} from this game?`)) return
     try {
       await firebaseSdk.deleteDoc(firebaseSdk.doc(db, 'games', gameId, 'players', player.id))
+      if (selectedId === player.id) setSelectedId('')
       setNotice(`${player.name} was removed from the roster.`)
       setError('')
     } catch (removeError) {
