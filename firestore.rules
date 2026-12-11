@@ -1,0 +1,47 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validGameId(gameId) {
+      return gameId.matches('^[a-f0-9]{32}$');
+    }
+
+    match /games/{gameId} {
+      allow get: if signedIn() && validGameId(gameId);
+      allow list: if false;
+      allow create: if signedIn()
+        && validGameId(gameId)
+        && request.resource.data.ownerId == request.auth.uid;
+      allow update: if signedIn()
+        && validGameId(gameId)
+        && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if false;
+
+      match /players/{playerId} {
+        allow read, delete: if signedIn() && validGameId(gameId);
+        allow create, update: if signedIn()
+          && validGameId(gameId)
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 80
+          && request.resource.data.team in ['hunter', 'runner']
+          && request.resource.data.status in ['active', 'captured', 'escaped']
+          && (
+            (request.resource.data.lat == null && request.resource.data.lng == null)
+            || (
+              request.resource.data.lat is number
+              && request.resource.data.lng is number
+              && request.resource.data.lat >= -90
+              && request.resource.data.lat <= 90
+              && request.resource.data.lng >= -180
+              && request.resource.data.lng <= 180
+            )
+          );
+      }
+    }
+  }
+}
