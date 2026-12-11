@@ -16,4 +16,4 @@ npm run build
 npm run preview
 ```
 
-The app is deployed to GitHub Pages at <https://ethan1034.github.io/manhunt/>.
+After enabling GitHub Pages with the GitHub Actions source, the site will be available at <https://ethan1034.github.io/manhunt/>.
